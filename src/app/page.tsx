@@ -919,17 +919,54 @@ function Kanban({
   openTaskEditor: (task: Task) => void;
 }) {
   const columns: Status[] = ["todo", "doing", "done"];
+  const [dragOverStatus, setDragOverStatus] = useState<Status | null>(null);
+
+  function handleDrop(event: React.DragEvent<HTMLDivElement>, status: Status) {
+    event.preventDefault();
+    const taskId = event.dataTransfer.getData("text/task-id");
+    setDragOverStatus(null);
+    if (!taskId) return;
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task || task.status === status) return;
+    updateTask(task.id, { status });
+  }
+
   return (
     <div className="grid gap-3 lg:grid-cols-3">
       {columns.map((status) => (
-        <div key={status} className="min-h-72 rounded-lg border border-[#d8d1c3] bg-[#fffdf8] p-3">
+        <div
+          key={status}
+          className={`min-h-72 rounded-lg border p-3 transition-colors ${
+            dragOverStatus === status ? "border-[#21695b] bg-[#e8f3ef]" : "border-[#d8d1c3] bg-[#fffdf8]"
+          }`}
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            setDragOverStatus(status);
+          }}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setDragOverStatus(null);
+            }
+          }}
+          onDrop={(event) => handleDrop(event, status)}
+        >
           <h3 className="text-sm font-semibold uppercase text-[#6d5d41]">{status}</h3>
           <div className="mt-3 grid gap-3">
             {tasks
               .filter((task) => task.status === status)
               .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])
               .map((task) => (
-                <div key={task.id} className="rounded-md border border-[#d8d1c3] bg-white p-3">
+                <div
+                  key={task.id}
+                  className="cursor-grab rounded-md border border-[#d8d1c3] bg-white p-3 active:cursor-grabbing"
+                  draggable
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/task-id", task.id);
+                  }}
+                  onDragEnd={() => setDragOverStatus(null)}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold">{task.title}</p>
                     <Badge color={task.color}>{task.context}</Badge>
