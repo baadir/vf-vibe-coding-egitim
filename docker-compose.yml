@@ -1,0 +1,20 @@
+services:
+  todo-ai-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: todo-ai-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: "file:/data/dev.db"
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o-mini}"
+    volumes:
+      - todo_ai_data:/data
+
+volumes:
+  todo_ai_data:

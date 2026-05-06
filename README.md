@@ -34,4 +34,13 @@ npm run start
 
 ## Coolify Deployment
 
-Use the included `Dockerfile`. Expose port `3000`. Future backend work should move local browser persistence to a database service such as PostgreSQL managed by Coolify.
+Use the included `docker-compose.yml` in Coolify. Configure these environment variables:
+
+```bash
+APP_PORT=3000
+DATABASE_URL=file:/data/dev.db
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_MODEL=gpt-4o-mini
+```
+
+The compose file mounts a persistent Docker volume at `/data` for the SQLite database. The container entrypoint runs `prisma db push` before starting Next.js so the database schema is created or updated on deploy.
